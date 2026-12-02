@@ -341,17 +341,22 @@ def link_detail(link_id):
 
 
 def shorten_url(url):
-    """Ucretsiz, anahtarsiz kisaltici (is.gd). Basarisizsa None doner."""
+    """Ucretsiz, anahtarsiz kisaltici. Turkiye'de calisan TinyURL once,
+    olmazsa is.gd yedek. Hicbiri olmazsa None (panel tam linki gosterir)."""
     if requests is None:
         return None
-    try:
-        import urllib.parse
-        api = "https://is.gd/create.php?format=simple&url=" + urllib.parse.quote(url, safe="")
-        r = requests.get(api, timeout=5)
-        if r.status_code == 200 and r.text.strip().startswith("http"):
-            return r.text.strip()
-    except Exception:
-        pass
+    import urllib.parse
+    enc = urllib.parse.quote(url, safe="")
+    for api in (
+        "https://tinyurl.com/api-create.php?url=" + enc,
+        "https://is.gd/create.php?format=simple&url=" + enc,
+    ):
+        try:
+            r = requests.get(api, timeout=5)
+            if r.status_code == 200 and r.text.strip().startswith("http"):
+                return r.text.strip()
+        except Exception:
+            continue
     return None
 
 
