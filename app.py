@@ -171,26 +171,59 @@ def parse_ua(ua: str):
     return browser, os_name, is_bot
 
 
+# Ayni IP'yi tekrar tekrar sorgulamamak icin basit onbellek (limit yakmaz)
+_geo_cache = {}
+
+
+def _geo_ipapi(ip):
+    """Birincil: ip-api (proxy/hosting/mobile bayraklari burada)."""
+    url = (
+        f"http://ip-api.com/json/{ip}"
+        "?fields=status,country,regionName,city,lat,lon,isp,proxy,hosting,mobile"
+    )
+    r = requests.get(url, timeout=4).json()
+    if r.get("status") == "success":
+        return {
+            "country": r.get("country"), "region": r.get("regionName"),
+            "city": r.get("city"), "lat": r.get("lat"), "lon": r.get("lon"),
+            "isp": r.get("isp"),
+            "proxy": 1 if r.get("proxy") else 0,
+            "hosting": 1 if r.get("hosting") else 0,
+            "mobile": 1 if r.get("mobile") else 0,
+        }
+    return None
+
+
+def _geo_ipwho(ip):
+    """Yedek: ip-api limite takilinca (HTTPS, anahtarsiz)."""
+    r = requests.get(f"https://ipwho.is/{ip}", timeout=4).json()
+    if r.get("success"):
+        conn = r.get("connection") or {}
+        return {
+            "country": r.get("country"), "region": r.get("region"),
+            "city": r.get("city"), "lat": r.get("latitude"), "lon": r.get("longitude"),
+            "isp": conn.get("isp") or conn.get("org"),
+            "proxy": 0, "hosting": 0, "mobile": 0,
+        }
+    return None
+
+
 def geoip(ip: str):
     if requests is None or ip in ("127.0.0.1", "::1", "localhost", ""):
         return {}
-    try:
-        url = (
-            f"http://ip-api.com/json/{ip}"
-            "?fields=status,country,regionName,city,lat,lon,isp,proxy,hosting,mobile"
-        )
-        r = requests.get(url, timeout=4).json()
-        if r.get("status") == "success":
-            return {
-                "country": r.get("country"), "region": r.get("regionName"),
-                "city": r.get("city"), "lat": r.get("lat"), "lon": r.get("lon"),
-                "isp": r.get("isp"),
-                "proxy": 1 if r.get("proxy") else 0,
-                "hosting": 1 if r.get("hosting") else 0,
-                "mobile": 1 if r.get("mobile") else 0,
-            }
-    except Exception:
-        pass
+    if ip in _geo_cache:
+        return _geo_cache[ip]
+    geo = None
+    for provider in (_geo_ipapi, _geo_ipwho):
+        try:
+            geo = provider(ip)
+            if geo:
+                break
+        except Exception:
+            geo = None
+    if geo:
+        _geo_cache[ip] = geo   # sadece basarili sonucu onbellekle
+        return geo
     return {}
 
 
