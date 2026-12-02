@@ -8,7 +8,6 @@ python3 -m pip install --quiet -r requirements.txt 2>/dev/null
 
 # Panel sifresi — degistirmek istersen burayi duzenle
 export IPTRACE_PASSWORD="iptrace123"
-export PORT=8000
 
 python3 app.py &
 SRV=$!

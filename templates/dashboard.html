@@ -37,9 +37,18 @@
     {% for l in links %}
     <tr>
       <td>
-        <code id="lk{{ loop.index }}">{{ base }}/t/{{ l.id }}</code>
-        <span class="copy" onclick="cp('lk{{ loop.index }}')">kopyala</span>
-        {% if l.transparent %}<span class="badge warn" style="margin-left:6px">şeffaf</span>{% endif %}
+        {% if l.short %}
+          <code id="sk{{ loop.index }}">{{ l.short }}</code>
+          <span class="copy" onclick="cp('sk{{ loop.index }}')">kopyala</span>
+          <span class="badge on" style="margin-left:6px">kısa</span>
+          {% if l.transparent %}<span class="badge warn" style="margin-left:6px">şeffaf</span>{% endif %}
+          <div style="margin-top:5px"><code id="lk{{ loop.index }}" style="font-size:11px;opacity:.6">{{ base }}/t/{{ l.id }}</code>
+          <span class="copy" onclick="cp('lk{{ loop.index }}')">kopyala</span></div>
+        {% else %}
+          <code id="lk{{ loop.index }}">{{ base }}/t/{{ l.id }}</code>
+          <span class="copy" onclick="cp('lk{{ loop.index }}')">kopyala</span>
+          {% if l.transparent %}<span class="badge warn" style="margin-left:6px">şeffaf</span>{% endif %}
+        {% endif %}
       </td>
       <td><span class="ua" title="{{ l.target }}">{{ l.target }}</span></td>
       <td>{% if l.label %}<span class="pill">{{ l.label }}</span>{% endif %}</td>
@@ -92,7 +101,7 @@
   }
   const markers = {{ markers|tojson }};
   const map = L.map('map',{attributionControl:false}).setView([39.0,35.0],4);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   const pts=[];
   markers.forEach(m=>{
     if(m.lat && m.lon){

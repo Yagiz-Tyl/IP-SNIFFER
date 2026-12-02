@@ -70,6 +70,7 @@ def init_db():
             target      TEXT NOT NULL,
             label       TEXT,
             transparent INTEGER NOT NULL DEFAULT 0,
+            short       TEXT,
             created     TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS hits (
@@ -96,6 +97,7 @@ def init_db():
     # Eski veritabanlarini sessizce guncelle (yeni kolonlar)
     for col, ddl in [
         ("transparent", "ALTER TABLE links ADD COLUMN transparent INTEGER NOT NULL DEFAULT 0"),
+        ("short", "ALTER TABLE links ADD COLUMN short TEXT"),
     ]:
         if col not in _columns(con, "links"):
             con.execute(ddl)
@@ -305,6 +307,21 @@ def link_detail(link_id):
     )
 
 
+def shorten_url(url):
+    """Ucretsiz, anahtarsiz kisaltici (is.gd). Basarisizsa None doner."""
+    if requests is None:
+        return None
+    try:
+        import urllib.parse
+        api = "https://is.gd/create.php?format=simple&url=" + urllib.parse.quote(url, safe="")
+        r = requests.get(api, timeout=5)
+        if r.status_code == 200 and r.text.strip().startswith("http"):
+            return r.text.strip()
+    except Exception:
+        pass
+    return None
+
+
 @app.route("/create", methods=["POST"])
 @login_required
 def create():
@@ -313,12 +330,15 @@ def create():
         return redirect(url_for("dashboard"))
     if not re.match(r"^https?://", target):
         target = "https://" + target
+    link_id = secrets.token_urlsafe(5)
+    full = request.host_url.rstrip("/") + "/t/" + link_id
+    short = shorten_url(full)
     db = get_db()
     db.execute(
-        "INSERT INTO links (id, target, label, transparent, created) VALUES (?,?,?,?,?)",
+        "INSERT INTO links (id, target, label, transparent, short, created) VALUES (?,?,?,?,?,?)",
         (
-            secrets.token_urlsafe(5), target, request.form.get("label"),
-            1 if request.form.get("transparent") else 0,
+            link_id, target, request.form.get("label"),
+            1 if request.form.get("transparent") else 0, short,
             datetime.datetime.now().isoformat(timespec="seconds"),
         ),
     )
