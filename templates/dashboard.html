@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}IPTrace · Panel{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+{% endblock %}
+{% block body %}
+<header>
+  <div class="logo">IP</div><h1>IPTrace</h1>
+  {% if tg_on %}<span class="badge on">Telegram aktif</span>
+  {% else %}<span class="badge">Telegram kapalı</span>{% endif %}
+  <div class="spacer"></div>
+  <a class="badge" href="{{ url_for('logout') }}">Çıkış</a>
+</header>
+<p class="sub">Yetkili / rızalı takip-linki demosu — IP, konum, cihaz ve VPN/proxy tespiti</p>
+
+<div class="tiles">
+  <div class="tile"><div class="n">{{ stats.links }}</div><div class="l">Link</div></div>
+  <div class="tile"><div class="n">{{ stats.hits }}</div><div class="l">Toplam tıklama</div></div>
+  <div class="tile"><div class="n">{{ stats.uniques }}</div><div class="l">Benzersiz IP</div></div>
+</div>
+
+<div class="card">
+  <h2>Yeni takip linki</h2>
+  <form class="row" method="post" action="{{ url_for('create') }}">
+    <input type="text" name="target" placeholder="Hedef adres — tıklayan buraya yönlenir" required>
+    <input type="text" name="label" placeholder="Etiket" style="max-width:180px">
+    <label class="chk"><input type="checkbox" name="transparent"> şeffaf mod</label>
+    <button>Oluştur</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Linkler</h2>
+  {% if links %}
+  <table>
+    <tr><th>Takip linki</th><th>Hedef</th><th>Etiket</th><th>Tıklama</th><th></th></tr>
+    {% for l in links %}
+    <tr>
+      <td>
+        <code id="lk{{ loop.index }}">{{ base }}/t/{{ l.id }}</code>
+        <span class="copy" onclick="cp('lk{{ loop.index }}')">kopyala</span>
+        {% if l.transparent %}<span class="badge warn" style="margin-left:6px">şeffaf</span>{% endif %}
+      </td>
+      <td><span class="ua" title="{{ l.target }}">{{ l.target }}</span></td>
+      <td>{% if l.label %}<span class="pill">{{ l.label }}</span>{% endif %}</td>
+      <td class="clicks"><a href="{{ url_for('link_detail', link_id=l.id) }}">{{ l.clicks }} →</a></td>
+      <td>
+        <form method="post" action="{{ url_for('delete_link', link_id=l.id) }}"
+              onsubmit="return confirm('Link ve tıklamaları silinsin mi?')">
+          <button class="ghost" type="submit">sil</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">Henüz link yok. Yukarıdan bir tane oluştur.</div>{% endif %}
+</div>
+
+<div class="card"><h2>Konum haritası</h2><div id="map"></div></div>
+
+<div class="card">
+  <h2>Son tıklamalar</h2>
+  {% if hits %}
+  <table>
+    <tr><th>Zaman</th><th>IP</th><th>Konum</th><th>ISP</th><th>Cihaz</th><th>Bayrak</th></tr>
+    {% for h in hits %}
+    <tr>
+      <td>{{ h.ts.replace('T',' ') }}</td>
+      <td><code>{{ h.ip }}</code></td>
+      <td>{{ (h.city or '?') }}{% if h.country %}, {{ h.country }}{% endif %}</td>
+      <td>{{ h.isp or '' }}</td>
+      <td>{{ h.browser }} · {{ h.os }}</td>
+      <td>
+        {% if h.proxy %}<span class="badge red">VPN</span>{% endif %}
+        {% if h.hosting %}<span class="badge warn">Bot/Host</span>{% endif %}
+        {% if h.mobile %}<span class="badge">Mobil</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">Henüz tıklama yok.</div>{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  function cp(id){
+    navigator.clipboard.writeText(document.getElementById(id).innerText);
+    const el=event.target; el.innerText='kopyalandı ✓';
+    setTimeout(()=>el.innerText='kopyala',1200);
+  }
+  const markers = {{ markers|tojson }};
+  const map = L.map('map',{attributionControl:false}).setView([39.0,35.0],4);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19}).addTo(map);
+  const pts=[];
+  markers.forEach(m=>{
+    if(m.lat && m.lon){
+      L.circleMarker([m.lat,m.lon],{radius:7,color:'#6c7bff',fillColor:'#22d3a6',
+        fillOpacity:.8,weight:2}).addTo(map)
+        .bindPopup(`<b>${m.ip}</b><br>${m.city||'?'}, ${m.country||'?'}`);
+      pts.push([m.lat,m.lon]);
+    }
+  });
+  if(pts.length) map.fitBounds(pts,{padding:[40,40],maxZoom:9});
+</script>
+{% endblock %}

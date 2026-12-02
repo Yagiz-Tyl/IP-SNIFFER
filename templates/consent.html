@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Yönlendiriliyorsun…{% endblock %}
+{% block body %}
+<header><div class="logo">IP</div><h1>Bilgilendirme</h1></header>
+<div class="card" style="max-width:480px">
+  <p>Bu bağlantı, devam ettiğinde <b>IP adresini ve yaklaşık konumunu</b>
+     kaydedecek, ardından seni hedefe yönlendirecek.</p>
+  <p class="sub" style="margin-left:0">Bu, bir güvenlik-farkındalık demosudur.</p>
+  <form class="row" method="get" action="{{ url_for('track', link_id=link.id) }}">
+    <input type="hidden" name="go" value="1">
+    <button>Kabul et ve devam</button>
+    <a class="badge" href="{{ link.target }}" style="padding:12px 16px">Vazgeç</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: iptrace
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: IPTRACE_PASSWORD
+        sync: false          # panel sifreni Render panelinde gir
+      - key: IPTRACE_SECRET
+        generateValue: true  # Render rastgele uretir (oturum anahtari)

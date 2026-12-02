@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}IPTrace · {{ link.label or link.id }}{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+{% endblock %}
+{% block body %}
+<header>
+  <div class="logo">IP</div><h1>{{ link.label or 'Link' }}</h1>
+  {% if link.transparent %}<span class="badge warn">şeffaf</span>{% endif %}
+  <div class="spacer"></div>
+  <a class="badge" href="{{ url_for('dashboard') }}">← panel</a>
+</header>
+<p class="sub"><code>{{ base }}/t/{{ link.id }}</code> → {{ link.target }}</p>
+
+<div class="tiles">
+  <div class="tile"><div class="n">{{ hits|length }}</div><div class="l">Tıklama</div></div>
+  <div class="tile"><div class="n">{{ uniq }}</div><div class="l">Benzersiz IP</div></div>
+  <div class="tile"><div class="n">{{ flagged }}</div><div class="l">VPN/Bot</div></div>
+</div>
+
+<div class="card">
+  <h2>Günlük tıklama</h2>
+  {% if labels %}<canvas id="chart" height="110"></canvas>
+  {% else %}<div class="empty">Grafik için henüz veri yok.</div>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Tüm tıklamalar</h2>
+  {% if hits %}
+  <table>
+    <tr><th>Zaman</th><th>IP</th><th>Konum</th><th>ISP</th><th>Cihaz</th><th>Bayrak</th></tr>
+    {% for h in hits %}
+    <tr>
+      <td>{{ h.ts.replace('T',' ') }}</td>
+      <td><code>{{ h.ip }}</code></td>
+      <td>{{ (h.city or '?') }}{% if h.country %}, {{ h.country }}{% endif %}</td>
+      <td>{{ h.isp or '' }}</td>
+      <td>{{ h.browser }} · {{ h.os }}<span class="ua" title="{{ h.ua }}">{{ h.ua }}</span></td>
+      <td>
+        {% if h.proxy %}<span class="badge red">VPN</span>{% endif %}
+        {% if h.hosting %}<span class="badge warn">Bot/Host</span>{% endif %}
+        {% if h.mobile %}<span class="badge">Mobil</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="empty">Henüz tıklama yok.</div>{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if labels %}
+<script>
+  new Chart(document.getElementById('chart'), {
+    type:'bar',
+    data:{ labels:{{ labels|tojson }},
+      datasets:[{ data:{{ counts|tojson }}, backgroundColor:'#6c7bff', borderRadius:6 }] },
+    options:{ plugins:{legend:{display:false}},
+      scales:{ x:{grid:{display:false},ticks:{color:'#8b92ab'}},
+               y:{grid:{color:'#262c42'},ticks:{color:'#8b92ab',precision:0}} } }
+  });
+</script>
+{% endif %}
+{% endblock %}

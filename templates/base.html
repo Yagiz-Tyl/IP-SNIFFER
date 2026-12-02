@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}IPTrace{% endblock %}</title>
+{% block head %}{% endblock %}
+<style>
+  :root{
+    --bg:#0b0e18; --panel:#141827; --panel2:#1b2033; --line:#262c42;
+    --txt:#e8eaf2; --mut:#8b92ab; --accent:#6c7bff; --accent2:#22d3a6;
+    --danger:#ff5d73; --warn:#ffb020;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;
+       background:radial-gradient(1200px 600px at 80% -10%,#1a1f36,transparent),var(--bg);
+       color:var(--txt);line-height:1.5}
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 18px 60px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .logo{width:38px;height:38px;border-radius:11px;
+        background:linear-gradient(135deg,var(--accent),var(--accent2));
+        display:grid;place-items:center;font-weight:800;color:#0b0e18}
+  h1{font-size:20px;margin:0;letter-spacing:.3px}
+  .spacer{flex:1}
+  .sub{color:var(--mut);font-size:13px;margin:0 0 22px 50px}
+  .badge{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+  .badge.on{color:var(--accent2);border-color:#1f5e4d;background:#0f2a22}
+  .badge.warn{color:var(--warn);border-color:#5e4a1f;background:#2a220f}
+  .badge.red{color:var(--danger);border-color:#5e1f2a;background:#2a0f15}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .tile .n{font-size:30px;font-weight:800}
+  .tile .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:22px}
+  .card h2{font-size:14px;margin:0 0 14px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+  form.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  input[type=text],input[type=password]{flex:1;min-width:180px;padding:12px 14px;border-radius:11px;
+       border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:14px}
+  input::placeholder{color:#5e6480}
+  label.chk{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:13px;white-space:nowrap}
+  button{padding:12px 20px;border:0;border-radius:11px;cursor:pointer;font-weight:600;font-size:14px;background:var(--accent);color:#fff}
+  button:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--mut);padding:6px 12px;font-size:12px}
+  button.ghost:hover{color:var(--danger);border-color:var(--danger)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.8px;padding:0 10px 10px}
+  td{padding:11px 10px;border-top:1px solid var(--line);vertical-align:top}
+  code{background:var(--panel2);padding:3px 8px;border-radius:7px;font-size:12px;word-break:break-all}
+  .copy{cursor:pointer;color:var(--accent);font-size:12px;margin-left:6px;white-space:nowrap}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--panel2);font-size:11px;color:var(--mut)}
+  .clicks{font-weight:700;color:var(--accent2)}
+  #map{height:320px;border-radius:12px;overflow:hidden;z-index:0}
+  .empty{color:var(--mut);font-size:13px;padding:14px 10px}
+  .ua{color:var(--mut);font-size:11px;max-width:220px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .flash{background:#2a0f15;border:1px solid #5e1f2a;color:#ff8ba0;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:13px}
+  footer{color:#4e546b;font-size:12px;text-align:center;margin-top:30px}
+  @media(max-width:640px){.tiles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+{% block body %}{% endblock %}
+<footer>IPTrace · yalnızca yetkili ve rızalı testler için · eğitim amaçlı</footer>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>
